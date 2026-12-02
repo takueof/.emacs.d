@@ -1,7 +1,7 @@
 ;;; init.el --- "GNU Emacs" main config file -*- mode: Emacs-Lisp; coding: utf-8-unix; lexical-binding: t; -*-
 
 ;; Copyright (C) 2013-2026 Taku WATABE
-;; Time-stamp: <2026-11-20T05:18:46+09:00>
+;; Time-stamp: <2026-12-02T19:32:30+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 
@@ -1240,7 +1240,7 @@
             ;; 辞書ファイルはデフォルトを利用する
             (migemo-dictionary . ,(catch 'founded
                                     (dolist (path '("/opt/homebrew/share/migemo/utf-8/migemo-dict"
-                                                    "C:/programs/cmigemo/dict/utf-8/migemo-dic"))
+                                                    "C:/programs/cmigemo/share/cmigemo/utf-8/migemo-dict"))
                                       (if (file-readable-p path)
                                           (throw 'founded path)))))
             (migemo-user-dictionary . nil)
