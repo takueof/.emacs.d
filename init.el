@@ -1,7 +1,7 @@
 ;;; init.el --- "GNU Emacs" main config file -*- mode: Emacs-Lisp; coding: utf-8-unix; lexical-binding: t; -*-
 
 ;; Copyright (C) 2013-2026 Taku WATABE
-;; Time-stamp: <2026-12-02T19:32:30+09:00>
+;; Time-stamp: <2026-12-03T00:07:45+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 
@@ -21,10 +21,9 @@
 ;;; Commentary:
 
 ;; This configuration file ONLY supports "GNU Emacs".
-;; Other "emacsen" are not supported (e.g. "XEmacs").
+;; Other "emacsen" aren't supported (e.g. "XEmacs").
 
-;; WARNING: Some file local variables are INTENTIONALLY defined in
-;;          the FIRST LINE.
+;; WARNING: Some file local variables are INTENTIONALLY defined in the FIRST LINE.
 ;;          Because this file is VERY LONG.
 
 ;; (emacs-init-time)
@@ -38,11 +37,10 @@
 ;; コーディングシステム
 ;; ============================================================================
 ;;
-;; WARNING: `prefer-coding-system' は絶対に使わないこと！
-;;          `system-type' ごとの規定値を完全破壊するため
+;; WARNING: `prefer-coding-system' は絶対に使わないこと！（`system-type' ごとの規定値を完全破壊するため）
 ;;
 ;; ------------------------------------
-;; 問題がある macOS デフォルト値だけ変更 (macOS ONLY)
+;; 実態と異なる値だけ変更する (macOS ONLY)
 ;; ------------------------------------
 (when (member system-type '(darwin))
   (set-keyboard-coding-system 'utf-8-unix)
@@ -52,16 +50,14 @@
 
 
 ;; ------------------------------------
-;; 「UTF-8（BOM 有）」のエイリアスを作成
-;; デフォルト名は長いため
+;; 「UTF-8（BOM 有）」のエイリアスを作成（デフォルト名は長いため）
 ;; ------------------------------------
 (define-coding-system-alias 'utf-8-bom 'utf-8-with-signature)
 
 
 ;; ------------------------------------
 ;; HACK: `japanese-cp932' を `shift_jis' として認識させる
-;;       MIME を使用した自動判定を行うコード（`sgml-mode' など）でも
-;;       例外が出ないようにする
+;;       MIME を使用した自動判定を行うコード（`sgml-mode' など）で、例外が出ないようにするため
 ;; ------------------------------------
 (coding-system-put 'japanese-cp932
                    :mime-charset 'shift_jis)
@@ -69,12 +65,9 @@
 
 ;; ------------------------------------
 ;; HACK: `japanese-shift-jis' を `japanese-cp932' のエイリアスに変更する
-;;       GNU Emacs における Shift_JIS 定義 `japanese-shift-jis' は、
-;;       「JIS X 0208 附属書1」を厳格に実装している
-;;       そのため一部文字（例："～" (U+FF5E)）が未定義であるなどし、
-;;       実用するうえで問題が出やすい
-;;       そこで Microsoft の Shift_JIS 実装 `japanese-cp932' を、
-;;       デフォルトの Shift_JIS 実装として認識させる
+;;       GNU Emacs における Shift_JIS 定義 `japanese-shift-jis' は、「JIS X 0208 附属書1」を厳格に実装している
+;;       そのため、一部文字（例："～" (U+FF5E)）が未定義であるなどして実用上の問題になる
+;;       そこで、Microsoft の Shift_JIS 実装 `japanese-cp932' をデフォルトの Shift_JIS 実装として認識させる
 ;;
 ;; See: `japanese.el'
 ;; ------------------------------------
@@ -84,8 +77,7 @@
 
 
 ;; ------------------------------------
-;; "～" (U+FF5E) → "〜" (U+301C) 自動変換
-;; JIS/Unicode の正は "〜" (U+301C)
+;; "～" (U+FF5E) → "〜" (U+301C) 自動変換（JIS/Unicode の正は U+301C）
 ;;
 ;; See:
 ;; https://ja.wikipedia.org/wiki/%E6%B3%A2%E3%83%80%E3%83%83%E3%82%B7%E3%83%A5
@@ -115,7 +107,7 @@
 (keymap-global-set "C-x ?" #'help-command)
 ;; 1つ前のエラーを表示する
 (keymap-global-set "C-x \\" #'previous-error)
-;; Emoji 挿入
+;; Emoji を挿入する
 (keymap-global-set "C-c e i" #'emoji-insert)
 (keymap-global-set "C-c e l" #'emoji-list)
 (keymap-global-set "C-c e r" #'emoji-recent)
@@ -126,7 +118,7 @@
 (keymap-global-set "C-c s" #'sort-lines)
 ;; バッファ単位で `truncate-lines' を切り換える
 (keymap-global-set "C-c w" #'toggle-truncate-lines)
-;; 正規表現検索
+;; 明示的に `rgrep' を使う
 (keymap-global-set "C-M-g" #'rgrep)
 ;; ウインドウ移動キーを直感的にする
 (keymap-global-set "C-S-b" #'windmove-left)
@@ -135,9 +127,9 @@
 (keymap-global-set "C-S-p" #'windmove-up)
 ;; 誤字の元になる `transpose-chars' を排除する
 (keymap-global-unset "C-t")
-;; 誤字の元になる `transpose-lines' を解除する
+;; 誤字の元になる `transpose-lines' を排除する
 (keymap-global-unset "C-M-t")
-;; `suspend-frame' キーバインドを明示的に解除する
+;; 誤操作の元になる `suspend-frame' を排除する
 (keymap-global-unset "C-z")
 
 
@@ -147,7 +139,7 @@
 (when (require 'my (concat user-emacs-directory "user-lisp/my.el") :noerror)
   ;; 行頭移動は物理行とする
   (keymap-global-set "C-a" #'my-beginning-of-smart-indented-line)
-  ;; カーソル位置に YEN SIGN (U+00A5) を挿入する
+  ;; カーソル位置に "¥" YEN SIGN (U+00A5) を挿入する
   (keymap-global-set "C-c i \\" #'my-insert-yen-sign)
   ;; カーソル位置にファイル名を挿入する
   (keymap-global-set "C-c i f" #'my-insert-file-name)
@@ -182,7 +174,7 @@
 (setopt savehist-file "~/.emacs-savehist.eld")
 (setopt server-auth-dir "~/.emacs-server.d")
 ;;
-;; 起動直後の表示（スタートアップメッセージ）を使わない（阻害する）
+;; 起動直後に何も表示させない
 ;;
 (setopt inhibit-startup-buffer-menu t)
 (setopt inhibit-startup-screen t)
@@ -219,8 +211,7 @@
 ;;
 (setopt scroll-error-top-bottom t)
 ;;
-;; `transient-mark-mode' によるリージョン範囲の視覚化を、
-;; ユーザーがリージョン選択を明示的に実行した場合に限定する
+;; `transient-mark-mode' によるリージョン範囲の視覚化を、ユーザーがリージョン選択を明示的に実行した場合に限定する
 ;;
 (setopt exchange-point-and-mark-highlight-region nil)
 ;;
@@ -246,26 +237,25 @@
 ;;
 (setopt completions-format 'vertical)
 ;;
-;; カーソルの行列表記を変更する
+;; カーソルの行位置と列位置の表記を変更する
 ;;
 (setopt mode-line-position-column-line-format '(" (%l:%c)"))
 ;;
-;; 履歴保存数は絞る
+;; 履歴保存数を絞る
 ;;
 (setopt recentf-max-saved-items 20)
 ;;
 ;; ファイル監視（通知）を使わない
 ;;
-;; GNU Emacs の仕様では 1024 - 50 = 974 個以上の
-;; ファイル監視を登録できない
-;; 少しでもファイル監視を減らすため無効化する
+;; オプションなしでコンパイルされた GNU Emacs は 974 個しかファイルを監視しない
+;; 少しでもファイル監視を減らすため無効にする
 ;;
 ;; See:
 ;; https://www.reddit.com/r/emacs/comments/mq2znn/comment/gugo0n4/
 (setopt auto-revert-check-vc-info t)
 (setopt auto-revert-use-notify nil)
 ;;
-;; バックアップファイルは未知のゴミになりやすいため、使わない
+;; バックアップファイルを使わない（未知のゴミになりやすいため）
 ;;
 (setopt auto-save-default nil)
 (setopt make-backup-files nil)
@@ -329,7 +319,7 @@
 ;;
 (setopt windmove-wrap-around t)
 ;;
-;; macOS キーチェーンにある認証局を優先する (macOS ONLY)
+;; 認証局はキーチェーンに保持されている方を優先して使う (macOS ONLY)
 ;;
 (when (and (member system-type '(darwin))
            (require 'auth-source nil :noerror))
@@ -346,9 +336,9 @@
 (if (display-graphic-p)
     (setopt mac-command-modifier nil))
 ;;
-;; Cygwin の証明書を使う (Windows ONLY)
+;; Cygwin の証明書を使う (Cygwin & Windows)
 ;;
-(when (and (member system-type '(windows-nt ms-dos))
+(when (and (member system-type '(cygwin windows-nt ms-dos))
            (require 'gnutls nil :noerror))
   (add-to-list 'gnutls-trustfiles "C:/programs/cygwin/etc/pki/tls/certs/ca-bundle.crt")
   (add-to-list 'gnutls-trustfiles "C:/programs/cygwin/etc/pki/tls/certs/ca-bundle.trust.crt"))
@@ -357,32 +347,32 @@
 ;; ============================================================================
 ;; 組み込みマイナーモード
 ;; ============================================================================
-(ansi-color-for-comint-mode-on) ; ANSI エスケープシーケンス解釈
-(auto-compression-mode +1); アーカイブファイルの直接編集
-(auto-image-file-mode +1) ; 画像の直接表示
+(ansi-color-for-comint-mode-on)
+(auto-compression-mode +1)
+(auto-image-file-mode +1)
 (blink-cursor-mode -1)
 (column-number-mode +1)
-(cua-selection-mode +1) ; CUA 標準キー（と矩形選択サポート）
+(cua-selection-mode +1) ; 矩形選択機能だけ有効にする
 (editorconfig-mode +1) ; https://editorconfig.org/
-(electric-pair-mode +1) ; 区切り自動挿入
-(global-auto-revert-mode +1) ; 自動バッファ再読込
-(global-hl-line-mode +1) ; カレントカーソル行強調
-(global-word-wrap-whitespace-mode +1) ; 単語区切り文字の拡張
+(electric-pair-mode +1)
+(global-auto-revert-mode +1)
+(global-hl-line-mode +1)
+(global-word-wrap-whitespace-mode +1)
 (horizontal-scroll-bar-mode -1)
-(indent-tabs-mode -1) ; インデントにタブ文字 (U+0009) を使わない
+(indent-tabs-mode -1)
 (line-number-mode +1)
 (menu-bar-mode -1)
-(save-place-mode +1) ; ファイルごとのカーソル位置保存
-(savehist-mode +1) ; ミニバッファの履歴保存
+(save-place-mode +1)
+(savehist-mode +1)
 (scroll-bar-mode -1)
-(server-start t) ; サーバー開始
+(server-start t)
 (size-indication-mode -1)
 (tab-bar-mode -1)
 (tool-bar-mode -1)
 (tooltip-mode -1)
-(transient-mark-mode +1) ; リージョンを視覚化
-(winner-mode +1) ; ウィンドウ構成の変更を記録
-(require 'uniquify nil :noerror) ; バッファ名をユニーク化
+(transient-mark-mode +1)
+(winner-mode +1)
+(require 'uniquify nil :noerror)
 
 
 ;; ============================================================================
@@ -390,7 +380,7 @@
 ;; ============================================================================
 (when (require 'package nil :noerror)
   (add-to-list 'package-archives '("MELPA" . "https://melpa.org/packages/"))
-  ;; あらゆるパッケージロードに先んじて初期化する
+  ;; WARNING: あらゆるパッケージロードに先んじて初期化せねばならない
   (package-initialize))
 
 
@@ -454,8 +444,7 @@
     :group 'compilation
     :type '(list (repeat string)))
   ;;
-  ;; HACK: アドバイス経由で `process-status' と `exit-status' を得る
-  ;;       `compilation-finish-functions' では `msg' しか参照できないため
+  ;; HACK: アドバイス経由で `process-status' と `exit-status' を得る（`compilation-finish-functions' では `msg' しか参照できないため）
   ;;
   (defun my-compilation-auto-quit-window (process-status exit-status msg)
     "Run `quit-window' when `compile' successed."
@@ -498,7 +487,7 @@
 ;; ------------------------------------
 (leaf flyspell
   :bind (;;
-         ;; HACK: `flyspell' のキーバインド横取り問題を回避する
+         ;; HACK: キーバインドを横取りされるので取り戻す
          ;;
          (:flyspell-mode-map
           ("M-TAB" . 'ignore)
@@ -519,18 +508,15 @@
   :custom ((ibuffer-default-sorting-mode . 'filename/process)
            (ibuffer-expert . t))
   :config
-  ;; バッファ名の表示を30文字に変更する
-  ;; カラム幅が揃わなくなるため `-1' は不可
+  ;; バッファ名の表示を30文字に変更する（`-1' はカラム幅が揃わなくなるので使えない）
   (let* (;; `customize-mark-to-save' の評価を t にするため明示的にコピーする
          (formats (copy-tree ibuffer-formats))
          (settings (assoc 'name (assoc 'mark formats))))
-    ;; 該当する設定項目がなければ何もしない
-    ;; 将来的に項目が変更された場合でも、例外を出さないため
+    ;; 該当する設定項目がなければ何もしない（将来的に項目が変更された場合でも、例外を出さないため）
     (when settings
       (setcdr settings '(30 30 :left :elide))
       ;;
-      ;; WARNING: この `setopt' は `:custom' に移動できない
-      ;;          変数 `settings' で加工を行った結果を入れるため
+      ;; WARNING: この `setopt' は `:custom' に移動できない（変数 `settings' で加工を行った結果を入れるため）
       ;;
       (setopt ibuffer-formats formats))))
 
@@ -550,41 +536,30 @@
                                       ;;
                                       ;; タイムゾーンは別途指定、以下理由：
                                       ;;
-                                      ;; `time-stamp-string' の "%Z" は
-                                      ;; (format-time-string "%Z") と同義
-                                      ;; この値をそのまま扱うため、
-                                      ;; 環境の差異が出やすくマトモに使えない
+                                      ;; `time-stamp-string' の "%Z" は (format-time-string "%Z") と同義
+                                      ;; この値をそのまま扱うため、環境の差異が出やすくマトモに使えない
                                       ;;
-                                      ;; `time-stamp-string' の "%z" は
-                                      ;; (format-time-string "%#Z") と同義
+                                      ;; `time-stamp-string' の "%z" は (format-time-string "%#Z") と同義
                                       ;; (format-time-string "%z") ではない点に注意
-                                      ;; この値をそのまま扱うため、
-                                      ;; 環境の差異が出やすくマトモに使えない
-                                      ;; また `format-time-string' 側のバグにより、
-                                      ;; 環境次第で文字化けする
+                                      ;; この値をそのまま扱うため、環境の差異が出やすくマトモに使えない
+                                      ;; また `format-time-string' 側のバグにより、環境次第で文字化けする
                                       ;;
-                                      ;; Windows 環境（環境変数 %TZ% 未指定かつ +09:00 ゾーン）では
-                                      ;; 次の値が使用されてしまう
-                                      ;; （どちらもエンコーディングは `cp932-2-byte'）：
+                                      ;; Windows 環境（環境変数 %TZ% 未指定かつ +09:00 ゾーン）では次の値が使用されてしまう（どちらもエンコーディングは `cp932-2-byte'）：
                                       ;;
                                       ;; "%Z" (≒ "%Z"):  #("東京 (標準時)" 0 8
                                       ;; "%z" (≒ "%#Z"): #("東京 (婦準時)" 0 8
                                       ;;
-                                      ;; 「標」→「婦」に文字化けしているのがわかる
-                                      ;; また、`propertize' されている
+                                      ;; 「標」→「婦」に文字化けしているうえ、`propertize' までされている
                                       ;;
-                                      ;; FIXME: 現状、OS 側の動的なタイムゾーン変更に追従不能
-                                      ;;        都度評価にしたい
+                                      ;; FIXME: OS 側での動的なタイムゾーン変更には追従できていない
+                                      ;;        エッジケースかつ実装が複雑怪奇になるので何もしないでおく（タイムスタンプの変更ごとに都度評価を必須にせねばならない）
                                       (concat "%:y-%02m-%02dT%02H:%02M:%02S"
                                               (replace-regexp-in-string
-                                               ;; 強制的にコロンを付与する
-                                               ;; コロンなし形式を返されるため
-                                               ;; 厳密チェックで "±1259" のみ利用する
-                                               ;;   → 他は無視する
+                                               ;; 強制的にコロンを付与する（コロンなし形式を返されるため）
+                                               ;; 厳密チェックで "±1259" のみ利用する（他は無視する）
                                                "\\`\\([\\+\\-]\\(?:0[0-9]\\|1[0-2]\\)\\)\\([0-5][0-9]\\)\\'"
                                                "\\1:\\2"
-                                               ;; タイムゾーンが "+0000" を返す
-                                               ;; あえて "Z" への変換はしない
+                                               ;; "+0000" がきても、あえて "Z" へは変換しない
                                                (format-time-string "%:z")))
                                     "%Y-%m-%dT%H:%M:%S%:z"))))
 
@@ -663,7 +638,7 @@
 
 
 ;; ============================================================================
-;; 動的 IME パッチ (Windows & Cygwin)
+;; 動的 IME パッチ (Cygwin & Windows)
 ;; ============================================================================
 (leaf tr-ime
   :when (member system-type '(cygwin windows-nt ms-dos))
@@ -676,7 +651,7 @@
             (input-method-verbose-flag . nil)
             (tr-ime-font-post-command-p . t)
             (tr-ime-isearch-defsubclassproc-p . t)
-            (w32-ime-buffer-switch-p . nil) ; OS 側 IM の SKK 利用では不要
+            (w32-ime-buffer-switch-p . nil)
             (w32-ime-mode-line-state-indicator . "[Aa]")
             (w32-ime-mode-line-state-indicator-list . '("[--]" "[あ]" "[Aa]")))
   :config
@@ -860,9 +835,7 @@
 (leaf apheleia
   ;;
   ;; NOTE: プロセス間通信が Unicode でない環境では使えない
-  ;;       `apheleia' は設計上フォーマッターが外部プロセス任せ
-  ;;       よって `default-process-coding-system' が片方でも非 Unicode だと
-  ;;       文字化けが発生する
+  ;;       `apheleia' は「基本的に外部プロセスのフォーマッターを使う」設計なので、`default-process-coding-system' が片方でも非 Unicode だと文字化けが発生する
   ;;
   :when (member 'unicode
                 (flatten-tree (mapcar #'coding-system-charset-list
@@ -873,11 +846,10 @@
   ;;
   ;; JavaScript
   ;;
-  ;; パーサーを "babel-flow" から "typescript" に変更する
-  ;;
   ;; See:
   ;; https://prettier.io/docs/options#parser
   (ignore-errors ; "--parser=babel-flow" がなければ何もしない
+    ;; パーサーを "babel-flow" から "typescript" に変更する
     (setcar (member "--parser=babel-flow" (assoc 'prettier-javascript apheleia-formatters)) "--parser=typescript"))
   :global-minor-mode apheleia-global-mode)
 
@@ -888,7 +860,7 @@
 (leaf arto
   :when (executable-find "arto")
   :vc (:url "https://github.com/arto-app/arto.el.git" :rev :newest)
-  ;; `markdown-open' で起動可能にする
+  ;; `markdown-open' で起動させる（デフォルト："C-c C-c o"）
   :custom ((markdown-open-command . #'arto-open)))
 
 
@@ -997,8 +969,7 @@
            (flycheck-disabled-checkers . '(javascript-jscs)))
   :config
   ;;
-  ;; HACK: `flycheck-checker-error-threshold' 以上の項目が出現すると
-  ;;       生成されうる警告バッファの出現を抑制する
+  ;; HACK: `flycheck-checker-error-threshold' 以上の項目が出現すると生成されうる警告バッファの出現を抑制する
   ;;
   (with-eval-after-load 'warnings
     (add-to-list 'warning-suppress-log-types '(flycheck syntax-checker)))
@@ -1011,8 +982,7 @@
         ;; あえて破壊的に変更（元のリストに追加したい）
         (nconc (get checker 'flycheck-command) '("-C"))))
   ;;
-  ;; PATCH: temp ファイルのデフォルトコーディングシステムを、
-  ;;        強制的に UTF-8 (LF) で認識させる
+  ;; PATCH: temp ファイルのデフォルトコーディングシステムを、強制的に UTF-8 (LF) で認識させる
   ;;
   (defun flycheck-save-buffer-to-file (file-name)
     "Save the contents of the current buffer to FILE-NAME."
@@ -1125,8 +1095,8 @@
            (lsp-session-file . "~/.emacs-lsp-session.eld")
            ;; LSP サーバからのファイル監視要求を無視する
            ;;
-           ;; GNU Emacs の仕様で 1024 - 50 = 974 個以上のファイル監視が登録不可
-           ;; LSP サーバによっては大量のファイル監視要求を行う → 意図的に無視する
+           ;; オプションなしでコンパイルされた GNU Emacs は 974 個しかファイルを監視しない
+           ;; LSP サーバによっては大量のファイル監視要求を行うので、意図的に無視せねばならない
            ;;
            ;; See:
            ;; https://www.reddit.com/r/emacs/comments/mq2znn/no_file_descriptors_left/
@@ -1154,12 +1124,9 @@
            ;;
            ;; `lsp-json'
            ;;
-           ;; NOTE: Secure Internet Gateway (SIG) 強制有効環境では、
-           ;;       JSON schema が取得不能になる
-           ;;       プロキシサーバー証明書を信頼済 CA 証明書群では
-           ;;       検証「しない」設定に変更して回避するしかない
+           ;; NOTE: Secure Internet Gateway (SIG) 強制有効環境では JSON schema が取得不能になる
            ;;
-           (lsp-http-proxyStrictSSL . nil)
+           (lsp-http-proxyStrictSSL . nil) ; プロキシサーバー証明書を信頼済 CA 証明書で検証「しない」ことで回避する
            ;;
            ;; `lsp-html'
            ;;
@@ -1196,7 +1163,7 @@
            (lsp-ui-doc-max-width . 200)
            (lsp-ui-doc-max-height . 50)
            (lsp-ui-doc-delay . 0.25)
-           ;; `lsp-ui-doc' を有効にしているため、他は不要になる
+           ;; `lsp-ui-doc' を有効にしているため、他はいらない
            (lsp-ui-sideline-enable . nil)))
 
 
@@ -1234,8 +1201,7 @@
             (migemo-white-space-regexp . "[[:space:]\s-]*")
             ;; ユーザ別基礎ディレクトリは設定ディレクトリ内にまとめる
             (migemo-directory . ,(convert-standard-filename "~"))
-            ;; `migemo' 側で定義済の `isearch' 関連キーバインドを使わせない
-            ;; ミニバッファ内で `yank' できない現象が発生する問題の対策
+            ;; `migemo' 側で定義済の `isearch' 関連キーバインドを使わせない（ミニバッファ内で `yank' できない現象が発生する問題の対策）
             (migemo-use-default-isearch-keybinding . nil)
             ;; 辞書ファイルはデフォルトを利用する
             (migemo-dictionary . ,(catch 'founded
@@ -1343,9 +1309,7 @@
            (js2-idle-timer-delay . 0.25)
            (js2-dynamic-idle-timer-adjust . 0)
            (js2-concat-multiline-strings . t)
-           ;; 文法チェック関連
-           ;;
-           ;; 他ツールに任せるため、すべて無効にする
+           ;; 文法チェックは他ツールに任せるため、すべて無効にする
            (js2-mode-show-parse-errors . nil)
            (js2-mode-assume-strict . nil)
            (js2-mode-show-strict-warnings . nil)
@@ -1360,9 +1324,7 @@
            (js2-move-point-on-right-click . nil)
            (js2-allow-rhino-new-expr-initializer . nil)
            (js2-include-node-externs . t)
-           ;; JSLint
-           ;;
-           ;; 他ツールに任せるため、すべて無効にする
+           ;; リンティングは他ツールに任せるため、すべて無効にする
            (js2-include-jslint-globals . nil)
            (js2-include-jslint-declaration-externs . nil)))
 
@@ -1377,9 +1339,6 @@
 ;; ------------------------------------
 ;; Markdown
 ;; ------------------------------------
-;;
-;; NOTE: `markdown-open' → C-c C-c o
-;;
 (leaf markdown-mode
   :ensure t
   :custom `(
@@ -1479,8 +1438,7 @@
     (setq-local undo-fu-mode nil))
   :defer-config
   ;;
-  ;; WARNING: 確実に `ghostel-keymap-exceptions' が存在する状態で
-  ;;          リストを操作しないと他のキーバインドに影響が出る
+  ;; WARNING: 確実に `ghostel-keymap-exceptions' が存在する状態でリストを操作しないと、他のキーバインドに影響が出る
   ;;
   ;; `windmove' 用の設定をする
   ;; 設定はリストの末尾に追加せねばならない
@@ -1603,9 +1561,7 @@ F is inner function in `agent-shell', ARGS are F arguments."
 ;;
 ;;   Code page 932 (`cp932') → 通称「Microsoft Shift_JIS」
 ;;     `cp932' にしかない文字（JIS X 0213:2004 にない）：
-;;       仼伹俍僴僘兤冾凬劜勀卲叝﨎坙坥墲奓奣妺峵巐弡恝悅惞愠愰戓敎昻昮晴朎櫢汯
-;;       浯涖淸淲渹猤玽珒珵琩皂益硺礼靖精羡羽菶蕫蠇譓赶﨣軏逸遧釞鈆鉷﨧鋕﨨鎤鏸
-;;       鐱鑈閒﨩靃靑飯飼餧館髙鮻鶴￢￤
+;;       仼伹俍僴僘兤冾凬劜勀卲叝﨎坙坥墲奓奣妺峵巐弡恝悅惞愠愰戓敎昻昮晴朎櫢汯浯涖淸淲渹猤玽珒珵琩皂益硺礼靖精羡羽菶蕫蠇譓赶﨣軏逸遧釞鈆鉷﨧鋕﨨鎤鏸鐱鑈閒﨩靃靑飯飼餧館髙鮻鶴￢￤
 ;;     See:
 ;;       https://ja.wikipedia.org/wiki/Cp932
 ;;       https://internet.watch.impress.co.jp/www/column/ogata/news4.htm
@@ -1613,11 +1569,7 @@ F is inner function in `agent-shell', ARGS are F arguments."
 ;;
 ;;   JIS X 0213:2004（`japanese-jisx0213.2004-1' と `japanese-jisx0213-2'）
 ;;     2004 で字形が変更された文字：
-;;       逢芦飴溢茨鰯淫迂厩噂餌襖迦牙廻恢晦蟹葛鞄釜翰翫徽祇汲灸笈卿饗僅喰櫛屑粂
-;;       祁隙倦捲牽鍵諺巷梗膏鵠甑叉榊薩鯖錆鮫餐杓灼酋楯薯藷哨鞘杖蝕訊逗摺撰煎煽
-;;       穿箭詮噌遡揃遜腿蛸辿樽歎註瀦捗槌鎚辻挺鄭擢溺兎堵屠賭瀞遁謎灘楢禰牌這秤
-;;       駁箸叛挽誹樋稗逼謬豹廟瀕斧蔽瞥蔑篇娩鞭庖蓬鱒迄儲餅籾爺鑓愈猷漣煉簾榔屢
-;;       冤叟咬嘲囀徘扁棘橙狡甕甦疼祟竈筵篝腱艘芒虔蜃蠅訝靄靱騙鴉
+;;       逢芦飴溢茨鰯淫迂厩噂餌襖迦牙廻恢晦蟹葛鞄釜翰翫徽祇汲灸笈卿饗僅喰櫛屑粂祁隙倦捲牽鍵諺巷梗膏鵠甑叉榊薩鯖錆鮫餐杓灼酋楯薯藷哨鞘杖蝕訊逗摺撰煎煽穿箭詮噌遡揃遜腿蛸辿樽歎註瀦捗槌鎚辻挺鄭擢溺兎堵屠賭瀞遁謎灘楢禰牌這秤駁箸叛挽誹樋稗逼謬豹廟瀕斧蔽瞥蔑篇娩鞭庖蓬鱒迄儲餅籾爺鑓愈猷漣煉簾榔屢冤叟咬嘲囀徘扁棘橙狡甕甦疼祟竈筵篝腱艘芒虔蜃蠅訝靄靱騙鴉
 ;;     追加文字：
 ;;       ゔヿヷヸヹヺㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽ
 ;;     第3水準（追加、1面）：
@@ -1639,7 +1591,7 @@ F is inner function in `agent-shell', ARGS are F arguments."
 ;;
 (leaf *font
   ;;
-  ;; NOTE: GUI のみ設定する（ターミナルでは設定できないし、する意味もない）
+  ;; NOTE: GUI のみ設定する（そもそもターミナル環境では設定できず、例外が発生する）
   ;;
   :when window-system
   :config
@@ -1688,7 +1640,7 @@ F is inner function in `agent-shell', ARGS are F arguments."
     ;; 全文字
     ;;
     (my-set-fontset-font-safe fontset
-                              'emacs ; GNU Emacs が認識可能な全ての文字
+                              'emacs ; GNU Emacs が認識可能なすべての文字
                               (font-spec :family base-font-family))
     ;;
     ;; 日本語

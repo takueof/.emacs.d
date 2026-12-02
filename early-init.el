@@ -1,7 +1,7 @@
 ;;; early-init.el --- "GNU Emacs" early initialize -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2021-2026 Taku WATABE
-;; Time-stamp: <2026-12-02T21:45:06+09:00>
+;; Time-stamp: <2026-12-02T23:04:55+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 
@@ -20,11 +20,11 @@
 
 ;;; Commentary:
 
-;; This config file support "GNU Emacs" ONLY.
-;; Other "emacsen" are unsupported (e.g. "XEmacs").
+;; This configuration file ONLY supports "GNU Emacs".
+;; Other "emacsen" aren't supported (e.g. "XEmacs").
 
 ;; WARNING: This file MUST ONLY use English.
-;;          Because `set-language-environment' has not been executed.
+;;          Because `set-language-environment' hasn't been executed.
 
 ;;; Code:
 
@@ -44,13 +44,13 @@
 ;; Increase `undo' limit.
 ;;
 (setopt undo-limit 600000)
-(setopt undo-strong-limit 900000) ; (= 1.5 (/ undo-strong-limit undo-limit))
+(setopt undo-strong-limit 900000) ; Follows the default value of 1.5 times `undo-limit'.
 ;;
 ;; Don't generate lockfiles.
 ;;
 (setopt create-lockfiles nil)
 ;;
-;; Use system’s trash can.
+;; Use OS trash system.
 ;;
 (setopt delete-by-moving-to-trash t)
 ;;
@@ -62,12 +62,12 @@
 ;;
 (setopt indicate-empty-lines t)
 ;;
-;; Don't compact font caches during garbage collection.
+;; Avoid compacting font caches during garbage collection.
 ;;
 (setopt inhibit-compacting-font-caches t)
 ;;
-;; Don't use the default face's font for symbols and punctuation.
-;; Reverting to less than GNU Emacs v25.0 behavior.
+;; Don't use default face font for symbols and punctuation.
+;; Revert to less than GNU Emacs v25.0 behavior.
 ;;
 (setopt use-default-font-for-symbols nil)
 ;;
@@ -75,7 +75,7 @@
 ;;
 (setopt make-pointer-invisible t)
 ;;
-;; Use short answers (to use "y/n").
+;; Use short "y/n" answers.
 ;;
 (setopt use-short-answers t)
 ;;
@@ -126,7 +126,7 @@
 ;;
 (setopt w32-use-visible-system-caret nil)
 ;;
-;; Don't send <altgr> keycode when left <alt> + right <ctrl> key down (Windows ONLY).
+;; Prevent <altgr> keycode from being sent when pressing left <alt> + right <ctrl> keys (Windows ONLY).
 ;;
 ;; See:
 ;; https://www.gnu.org/software/emacs/manual/html_node/emacs/Windows-Keyboard.html

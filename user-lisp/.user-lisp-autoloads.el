@@ -70,6 +70,7 @@ ARGS are same arguments of `set-fontset-font'.
 This feature seems to `car-safe' and `cdr-safe'.
 
 (fn &rest ARGS)" nil t)
+
 
 ;;; End of scraped data
 

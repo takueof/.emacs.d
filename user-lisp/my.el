@@ -1,7 +1,7 @@
 ;;; my.el --- 独自ユーティリティ -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2013-2026 Taku WATABE
-;; Time-stamp: <2026-09-07T12:22:15+09:00>
+;; Time-stamp: <2026-12-02T23:59:42+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 ;; Keywords: display, mule, i18n, fontset, extensions lisp
@@ -21,10 +21,10 @@
 
 ;;; Commentary:
 
-;; 独自定義した関数・マクロの集合。
-;; `feature' 名 `my'。
+;; This configuration file ONLY supports "GNU Emacs".
+;; Other "emacsen" aren't supported (e.g. "XEmacs").
 
-;; 疑似名前空間プレフィクスは `my-'。
+;; A collection of independently defined functions and macros.
 
 ;;; Code:
 
@@ -65,10 +65,8 @@ Move to the beginning of the line if the cursor is at the beginning or middle of
             equal (my-visual-line-beginning-position) (line-beginning-position))
            (;; インデント途中ではない
             not (string-match
-                 ;; HACK: Unicode 空白文字 [:space:] だけでは
-                 ;;       インデント途中かどうか判定しきれない
-                 ;;       そこで GNU Emacs の正規表現における空白文字 [\s-] も
-                 ;;       追加することで補完する
+                 ;; HACK: Unicode 空白文字 [:space:] だけではインデント途中かどうか判定しきれない
+                 ;;       そこで GNU Emacs の正規表現における空白文字 [\s-] も追加することで補完する
                  "^[[:space:]\s-]+$"
                  (buffer-substring-no-properties (my-visual-line-beginning-position)
                                                  (point)))))
