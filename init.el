@@ -1,7 +1,7 @@
 ;;; init.el --- "GNU Emacs" main config file -*- mode: Emacs-Lisp; coding: utf-8-unix; lexical-binding: t; -*-
 
 ;; Copyright (C) 2013-2026 Taku WATABE
-;; Time-stamp: <2026-12-03T00:07:45+09:00>
+;; Time-stamp: <2026-12-04T10:56:59+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 
@@ -347,8 +347,6 @@
 ;; ============================================================================
 ;; 組み込みマイナーモード
 ;; ============================================================================
-(ansi-color-for-comint-mode-on)
-(auto-compression-mode +1)
 (auto-image-file-mode +1)
 (blink-cursor-mode -1)
 (column-number-mode +1)
