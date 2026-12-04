@@ -1,7 +1,7 @@
 ;;; init.el --- "GNU Emacs" main config file -*- mode: Emacs-Lisp; coding: utf-8-unix; lexical-binding: t; -*-
 
 ;; Copyright (C) 2013-2026 Taku WATABE
-;; Time-stamp: <2026-12-04T10:56:59+09:00>
+;; Time-stamp: <2026-12-04T20:29:10+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 
@@ -118,8 +118,6 @@
 (keymap-global-set "C-c s" #'sort-lines)
 ;; バッファ単位で `truncate-lines' を切り換える
 (keymap-global-set "C-c w" #'toggle-truncate-lines)
-;; 明示的に `rgrep' を使う
-(keymap-global-set "C-M-g" #'rgrep)
 ;; ウインドウ移動キーを直感的にする
 (keymap-global-set "C-S-b" #'windmove-left)
 (keymap-global-set "C-S-f" #'windmove-right)
@@ -499,27 +497,6 @@
 
 
 ;; ------------------------------------
-;; 強化バッファ一覧
-;; ------------------------------------
-(leaf ibuffer
-  :bind (("C-x C-b" . ibuffer))
-  :custom ((ibuffer-default-sorting-mode . 'filename/process)
-           (ibuffer-expert . t))
-  :config
-  ;; バッファ名の表示を30文字に変更する（`-1' はカラム幅が揃わなくなるので使えない）
-  (let* (;; `customize-mark-to-save' の評価を t にするため明示的にコピーする
-         (formats (copy-tree ibuffer-formats))
-         (settings (assoc 'name (assoc 'mark formats))))
-    ;; 該当する設定項目がなければ何もしない（将来的に項目が変更された場合でも、例外を出さないため）
-    (when settings
-      (setcdr settings '(30 30 :left :elide))
-      ;;
-      ;; WARNING: この `setopt' は `:custom' に移動できない（変数 `settings' で加工を行った結果を入れるため）
-      ;;
-      (setopt ibuffer-formats formats))))
-
-
-;; ------------------------------------
 ;; タイムスタンプ
 ;; ------------------------------------
 (leaf time-stamp
@@ -663,21 +640,14 @@
 ;; ============================================================================
 (leaf consult
   :ensure t
-  :bind (;; リマップ
+  :bind (([remap Info-search] . consult-info)
          ([remap goto-line] . consult-goto-line)
+         ([remap grep] . consult-ripgrep)
          ([remap imenu] . consult-imenu)
-         ([remap project-switch-to-buffer] . consult-project-buffer)
-         ([remap switch-to-buffer] . consult-buffer)
-         ;; 上書き
-         ("C-s" . consult-line)
-         ("C-x 4 b" . consult-buffer-other-window)
-         ("C-x 5 b" . consult-buffer-other-frame)
-         ;; ミニバッファ
-         (minibuffer-local-map
-          :package emacs
-          ("C-r" . consult-history)))
+         ([remap switch-to-buffer] . consult-buffer))
   :hook ((completion-list-mode-hook . consult-preview-at-point-mode))
-  :custom ((register-preview-function . #'consult-register-format)
+  :custom ((completion-in-region-function . #'consult-completion-in-region)
+           (register-preview-function . #'consult-register-format)
            (xref-show-xrefs-function . #'consult-xref)
            (xref-show-definitions-function . #'consult-xref))
   :advice ((:override register-preview consult-register-window)))
@@ -1048,14 +1018,6 @@
                                       ("FIXME" . "#ff0000")
                                       ("WARNING" . "#ff0000"))))
   :global-minor-mode global-hl-todo-mode)
-
-
-;; ------------------------------------
-;; 強化バッファ一覧：拡張（`projectile' サポート）
-;; ------------------------------------
-(leaf ibuffer-projectile
-  :ensure t
-  :hook ((ibuffer-hook . ibuffer-projectile-set-filter-groups)))
 
 
 ;; ------------------------------------
