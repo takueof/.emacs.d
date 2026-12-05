@@ -1,7 +1,7 @@
 ;;; init.el --- "GNU Emacs" main config file -*- mode: Emacs-Lisp; coding: utf-8-unix; lexical-binding: t; -*-
 
 ;; Copyright (C) 2013-2026 Taku WATABE
-;; Time-stamp: <2026-12-04T20:29:10+09:00>
+;; Time-stamp: <2026-12-05T09:03:15+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 
@@ -1225,6 +1225,24 @@
 ;; ============================================================================
 ;; メジャーモード
 ;; ============================================================================
+;; ------------------------------------
+;; プログラミング言語全般
+;; ------------------------------------
+(leaf prog-mode
+  :hook (prog-mode-hook . my-prog-mode-initialize)
+  :init
+    (defun my-prog-mode-initialize ()
+      "Initialize `prog-mode' before load."
+      ;; 念のためチェックしてから設定する（基本的には nil のはず）
+      ;; `truncate-lines' の Help にもあるように、‘visual-line-mode’ がオンだと non-nil 値を手動で設定してはらならない
+      ;;
+      ;; 引用：
+      ;; > Don’t set this to a non-nil value when ‘visual-line-mode’ is turned on, as it could produce confusing results.
+      (unless visual-line-mode
+        ;; 継続行を表示しない
+        (setq-local truncate-lines t))))
+
+
 ;; ------------------------------------
 ;; CSS
 ;; ------------------------------------
