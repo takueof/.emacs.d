@@ -1,7 +1,7 @@
 ;;; init.el --- "GNU Emacs" main config file -*- mode: Emacs-Lisp; coding: utf-8-unix; lexical-binding: t; -*-
 
 ;; Copyright (C) 2013-2026 Taku WATABE
-;; Time-stamp: <2026-12-05T09:03:15+09:00>
+;; Time-stamp: <2026-12-06T14:38:30+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 
@@ -497,6 +497,35 @@
 
 
 ;; ------------------------------------
+;; 強化バッファ一覧
+;; ------------------------------------
+(leaf ibuffer
+  :bind (;; `list-buffers' は `consult-buffer' で置換する
+         ;; `ibuffer' はわざと `list-buffers' と近いキーバインドにして、「必要な場合だけ」起動可能にしておく
+         ("C-x C-S-b" . ibuffer))
+  :custom ((ibuffer-default-sorting-mode . 'filename/process)
+           (ibuffer-expert . t))
+  :config
+  ;; バッファ名の表示を30文字に変更する（`-1' はカラム幅が揃わなくなるので使えない）
+  (let* (;; `customize-mark-to-save' の評価を t にするため明示的にコピーする
+         (formats (copy-tree ibuffer-formats))
+         (settings (assoc 'name (assoc 'mark formats))))
+    ;; 該当する設定項目がなければ何もしない（将来的に項目が変更された場合でも、例外を出さないため）
+    (when settings
+      (setcdr settings '(30 30 :left :elide))
+      ;;
+      ;; WARNING: この `setopt' は `:custom' に移動できない（変数 `settings' で加工を行った結果を入れるため）
+      ;;
+      (setopt ibuffer-formats formats))))
+;;
+;; `projectile' サポート
+;;
+(leaf ibuffer-projectile
+  :ensure t
+  :hook ((ibuffer-hook . ibuffer-projectile-set-filter-groups)))
+
+
+;; ------------------------------------
 ;; タイムスタンプ
 ;; ------------------------------------
 (leaf time-stamp
@@ -644,6 +673,7 @@
          ([remap goto-line] . consult-goto-line)
          ([remap grep] . consult-ripgrep)
          ([remap imenu] . consult-imenu)
+         ([remap list-buffers] . consult-buffer)
          ([remap switch-to-buffer] . consult-buffer))
   :hook ((completion-list-mode-hook . consult-preview-at-point-mode))
   :custom ((completion-in-region-function . #'consult-completion-in-region)
