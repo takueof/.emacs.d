@@ -1,7 +1,7 @@
 ;;; init.el --- "GNU Emacs" main config file -*- mode: Emacs-Lisp; coding: utf-8-unix; lexical-binding: t; -*-
 
 ;; Copyright (C) 2013-2026 Taku WATABE
-;; Time-stamp: <2026-12-06T14:38:30+09:00>
+;; Time-stamp: <2026-12-06T14:42:51+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 
@@ -476,6 +476,63 @@
     (keymap-local-unset "C-S-b" t)
     (keymap-local-unset "C-S-n" t)
     (keymap-local-unset "C-S-p" t)))
+;;
+;; 機能拡張
+;;
+(leaf dired+
+  :after dired
+  :vc (:url "https://github.com/emacsmirror/dired-plus.git" :main-file "dired+.el" :rev :newest)
+  :require t
+  :custom ((diredp-hide-details-initially-flag . nil)
+           (diredp-hide-details-propagate-flag . nil))
+  :config
+  (diredp-toggle-find-file-reuse-dir +1))
+
+
+;; ------------------------------------
+;; テキスト＆コード静的解析
+;; ------------------------------------
+(leaf flycheck
+  :ensure t
+  :bind (("C-c f" . flycheck-mode))
+  :hook ((after-init-hook . global-flycheck-mode))
+  :custom ((flycheck-checker-error-threshold . nil)
+           (flycheck-display-errors-delay . 0.5)
+           (flycheck-idle-change-delay . 0.25)
+           (flycheck-disabled-checkers . '(javascript-jscs)))
+  :config
+  ;;
+  ;; HACK: `flycheck-checker-error-threshold' 以上の項目が出現すると生成されうる警告バッファの出現を抑制する
+  ;;
+  (with-eval-after-load 'warnings
+    (add-to-list 'warning-suppress-log-types '(flycheck syntax-checker)))
+  ;;
+  ;; PATCH: Sass（.scss/.sass 両形式）チェック時にキャッシュを使わせない
+  ;;
+  (dolist (checker '(scss sass))
+    (if (and (flycheck-registered-checker-p checker)
+             (not (member "-C" (flycheck-checker-arguments checker))))
+        ;; あえて破壊的に変更（元のリストに追加したい）
+        (nconc (get checker 'flycheck-command) '("-C"))))
+  ;;
+  ;; PATCH: temp ファイルのデフォルトコーディングシステムを、強制的に UTF-8 (LF) で認識させる
+  ;;
+  (defun flycheck-save-buffer-to-file (file-name)
+    "Save the contents of the current buffer to FILE-NAME."
+    ;; 他の部分は元定義と一致させる
+    (make-directory (file-name-directory file-name) t)
+    ;;
+    ;; FIXME: もっと柔軟に設定できるようにしたい
+    ;;
+    (let ((coding-system-for-write 'utf-8-unix) ; ここで決め打ちしている
+          (jka-compr-inhibit t))
+      (write-region nil nil file-name nil 0))))
+;;
+;; モードライン変更
+;;
+(leaf flycheck-color-mode-line
+  :ensure t
+  :hook ((flycheck-mode-hook . flycheck-color-mode-line-mode)))
 
 
 ;; ------------------------------------
@@ -915,19 +972,6 @@
 
 
 ;; ------------------------------------
-;; ディレクトリブラウジング：拡張
-;; ------------------------------------
-(leaf dired+
-  :after dired
-  :vc (:url "https://github.com/emacsmirror/dired-plus.git" :main-file "dired+.el" :rev :newest)
-  :require t
-  :custom ((diredp-hide-details-initially-flag . nil)
-           (diredp-hide-details-propagate-flag . nil))
-  :config
-  (diredp-toggle-find-file-reuse-dir +1))
-
-
-;; ------------------------------------
 ;; コードナビゲーション
 ;; ------------------------------------
 (leaf dumber-jump
@@ -952,54 +996,6 @@
   :custom ((easysession-directory . "~/.emacs-easysession.d"))
   :config
   (easysession-setup))
-
-
-;; ------------------------------------
-;; テキスト＆コード静的解析
-;; ------------------------------------
-(leaf flycheck
-  :ensure t
-  :bind (("C-c f" . flycheck-mode))
-  :hook ((after-init-hook . global-flycheck-mode))
-  :custom ((flycheck-checker-error-threshold . nil)
-           (flycheck-display-errors-delay . 0.5)
-           (flycheck-idle-change-delay . 0.25)
-           (flycheck-disabled-checkers . '(javascript-jscs)))
-  :config
-  ;;
-  ;; HACK: `flycheck-checker-error-threshold' 以上の項目が出現すると生成されうる警告バッファの出現を抑制する
-  ;;
-  (with-eval-after-load 'warnings
-    (add-to-list 'warning-suppress-log-types '(flycheck syntax-checker)))
-  ;;
-  ;; PATCH: Sass（.scss/.sass 両形式）チェック時にキャッシュを使わせない
-  ;;
-  (dolist (checker '(scss sass))
-    (if (and (flycheck-registered-checker-p checker)
-             (not (member "-C" (flycheck-checker-arguments checker))))
-        ;; あえて破壊的に変更（元のリストに追加したい）
-        (nconc (get checker 'flycheck-command) '("-C"))))
-  ;;
-  ;; PATCH: temp ファイルのデフォルトコーディングシステムを、強制的に UTF-8 (LF) で認識させる
-  ;;
-  (defun flycheck-save-buffer-to-file (file-name)
-    "Save the contents of the current buffer to FILE-NAME."
-    ;; 他の部分は元定義と一致させる
-    (make-directory (file-name-directory file-name) t)
-    ;;
-    ;; FIXME: もっと柔軟に設定できるようにしたい
-    ;;
-    (let ((coding-system-for-write 'utf-8-unix) ; ここで決め打ちしている
-          (jka-compr-inhibit t))
-      (write-region nil nil file-name nil 0))))
-
-
-;; ------------------------------------
-;; テキスト＆コード静的解析：拡張（モードライン変更）
-;; ------------------------------------
-(leaf flycheck-color-mode-line
-  :ensure t
-  :hook ((flycheck-mode-hook . flycheck-color-mode-line-mode)))
 
 
 ;; ------------------------------------
@@ -1131,15 +1127,13 @@
                                         ;; https://discord.com/channels/789885435026604033/1167077517157470278/1174364060712714310
                                         ;; https://github.com/microsoft/vscode-eslint/issues/1518#issuecomment-1319753092
                                         (useFlatConfig . true)))))
-
-
-;; ------------------------------------
-;; LSP: 拡張 (UI)
-;; ------------------------------------
 ;;
-;; NOTE: `lsp-mode' が自動ロードする
+;; UI
 ;;
 (leaf lsp-ui
+  ;;
+  ;; NOTE: `lsp-mode' が自動ロードする
+  ;;
   :ensure t
   :bind ((:lsp-ui-mode-map
           ([remap xref-find-definitions] . lsp-ui-peek-find-definitions)
@@ -1167,11 +1161,9 @@
            (magit-diff-fontify-hunk . t)
            (magit-diff-specify-hunk-foreground . nil)
            (magit-diff-use-indicator-faces . t)))
-
-
-;; ------------------------------------
-;; Git インターフェース：拡張（GitHub CLI 対応）
-;; ------------------------------------
+;;
+;; GitHub CLI 対応
+;;
 (leaf magit-gh
   :ensure t)
 
