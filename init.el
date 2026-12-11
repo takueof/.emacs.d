@@ -1,7 +1,7 @@
 ;;; init.el --- "GNU Emacs" main config file -*- mode: Emacs-Lisp; coding: utf-8-unix; lexical-binding: t; -*-
 
 ;; Copyright (C) 2013-2026 Taku WATABE
-;; Time-stamp: <2026-12-06T14:42:51+09:00>
+;; Time-stamp: <2026-12-11T18:27:28+09:00>
 
 ;; Author: Taku WATABE <taku.eof@gmail.com>
 
@@ -1253,16 +1253,16 @@
 (leaf prog-mode
   :hook (prog-mode-hook . my-prog-mode-initialize)
   :init
-    (defun my-prog-mode-initialize ()
-      "Initialize `prog-mode' before load."
-      ;; 念のためチェックしてから設定する（基本的には nil のはず）
-      ;; `truncate-lines' の Help にもあるように、‘visual-line-mode’ がオンだと non-nil 値を手動で設定してはらならない
-      ;;
-      ;; 引用：
-      ;; > Don’t set this to a non-nil value when ‘visual-line-mode’ is turned on, as it could produce confusing results.
-      (unless visual-line-mode
-        ;; 継続行を表示しない
-        (setq-local truncate-lines t))))
+  (defun my-prog-mode-initialize ()
+    "Initialize `prog-mode' before load."
+    ;; 念のためチェックしてから設定する（基本的には nil のはず）
+    ;; `truncate-lines' の Help にもあるように、‘visual-line-mode’ がオンだと non-nil 値を手動で設定してはらならない
+    ;;
+    ;; 引用：
+    ;; > Don’t set this to a non-nil value when ‘visual-line-mode’ is turned on, as it could produce confusing results.
+    (unless visual-line-mode
+      ;; 継続行を表示しない
+      (setq-local truncate-lines t))))
 
 
 ;; ------------------------------------
@@ -1595,116 +1595,87 @@ F is inner function in `agent-shell', ARGS are F arguments."
   ;;
   :when window-system
   :config
-  ;; ----------------------------------
-  ;; スケール変換
-  ;; ----------------------------------
-  (cond
-   (;; ユーザーカスタム
-    (my-fallback-font-family "Cyroit EH")
-    (add-to-list 'face-font-rescale-alist '("-Menlo-" . 0.825))
-    (add-to-list 'face-font-rescale-alist '("-Consolas-" . 0.825))
-    (add-to-list 'face-font-rescale-alist '("-Apple Color Emoji-" . 0.785))
-    (add-to-list 'face-font-rescale-alist '("-Segoe UI Emoji-" . 0.785)))
-   (;; macOS プリインストール ONLY
-    (and (equal window-system 'mac)
-         (my-fallback-font-family "Menlo"))
-    (add-to-list 'face-font-rescale-alist '("-Apple Color Emoji-" . 0.95))
-    (add-to-list 'face-font-rescale-alist '("-Hiragino Sans-" . 1.3)))
-   (;; Windows プリインストール ONLY
-    (and (equal window-system 'w32)
-         (my-fallback-font-family "Consolas"))
-    (add-to-list 'face-font-rescale-alist '("-Segoe UI Emoji-" . 0.9))
-    (add-to-list 'face-font-rescale-alist '("-Segoe UI Symbol-" . 1.2))
-    (add-to-list 'face-font-rescale-alist '("-メイリオ-" . 1.2))
-    (add-to-list 'face-font-rescale-alist '("-ＭＳ ゴシック-" . 1.2))))
+  (let* ((font-size (if (equal window-system 'w32) 12.0 16.0)) ; Unit: Point (pt)
+         (font-family-monospace-custom (my-fallback-font-family "Roroit EH"))
+         (font-family-monospace-mac (my-fallback-font-family "Menlo"))
+         (font-family-monospace-w32 (my-fallback-font-family "Consolas"))
+         (font-family-monospace (or font-family-monospace-custom
+                                    font-family-monospace-mac
+                                    font-family-monospace-w32))
+         (font-family-monospace-custom-p (and (stringp font-family-monospace)
+                                              (equal font-family-monospace
+                                                     font-family-monospace-custom)))
+         (font-family-emoji (my-fallback-font-family "Apple Color Emoji"
+                                                     "Segoe UI Emoji")))
+    ;; スケール変換
+    (cond
+     (font-family-monospace-custom
+      (add-to-list 'face-font-rescale-alist `(,font-family-emoji . 0.785)))
+     (font-family-monospace-mac
+      (add-to-list 'face-font-rescale-alist `(,font-family-emoji . 0.95))
+      (add-to-list 'face-font-rescale-alist '("-Hiragino Sans-" . 1.3)))
+     (font-family-monospace-w32
+      (add-to-list 'face-font-rescale-alist `(,font-family-emoji . 0.9))
+      (add-to-list 'face-font-rescale-alist '("-メイリオ-" . 1.2))
+      (add-to-list 'face-font-rescale-alist '("-ＭＳ ゴシック-" . 1.2))))
 
-
-  ;; ----------------------------------
-  ;; フォントセット：プログラミング
-  ;; ----------------------------------
-  (let* (;; 名称
-         (fontset-name "programming")
-         ;; デフォルトフォントサイズ (pt)
-         ;;
-         ;; NOTE: pt → 浮動小数点型
-         ;;       px → 整数型
-         ;;
-         (font-size (if (equal window-system 'w32) 12.0 16.0))
-         ;; 基礎フォント
-         (base-font-family (my-fallback-font-family "Cyroit EH"
-                                                    "Menlo"
-                                                    "Consolas"))
-         ;; フォントセット生成
-         (fontset (create-fontset-from-ascii-font base-font-family nil fontset-name)))
-    ;;
-    ;; 全文字
-    ;;
-    (my-set-fontset-font-safe fontset
-                              'emacs ; GNU Emacs が認識可能なすべての文字
-                              (font-spec :family base-font-family))
-    ;;
-    ;; 日本語
-    ;;
-    (my-set-fontset-font-safe fontset
-                              'cp932-2-byte ; `ascii' と `katakana-sjis' は含めない
-                              (font-spec :family (my-fallback-font-family "Cyroit EH"
-                                                                          "Hiragino Sans"
-                                                                          "メイリオ"
-                                                                          "ＭＳ ゴシック")))
-    (dolist (charset '(japanese-jisx0213.2004-1
-                       japanese-jisx0213-2))
-      (my-set-fontset-font-safe fontset
-                                charset
-                                (font-spec :family (my-fallback-font-family "Cyroit EH"
-                                                                            "Hiragino Sans"
-                                                                            "メイリオ"
-                                                                            "ＭＳ ゴシック"))))
-    (dolist (code (mapcar #'string-to-char '("〜" ; WAVE DASH (U+301C)
-                                             "～" ; FULLWIDTH TILDE (U+FF5E)
-                                             )))
+    ;; ------------------------------------------------------------------------
+    ;; プログラミング用
+    ;; ------------------------------------------------------------------------
+    (let* ((fontset-name "programming")
+           ;; フォントセット生成
+           (fontset (create-fontset-from-ascii-font font-family-monospace
+                                                    nil
+                                                    fontset-name)))
       ;;
-      ;; HACK: フォントによっては「同字形」の別文字を「別字形」にする
+      ;; GNU Emacs が認識可能なすべての文字
       ;;
       (my-set-fontset-font-safe fontset
-                                (cons code code)
-                                (font-spec :family (my-fallback-font-family "Cyroit EH"
-                                                                            "ＭＳ ゴシック"))))
-    ;;
-    ;; ラテン文字（特に記号類）
-    ;;
-    (my-set-fontset-font-safe fontset
-                              'cp858
-                              (font-spec :family (my-fallback-font-family "Cyroit EH"
-                                                                          "Menlo"
-                                                                          "Courier New")))
-    ;;
-    ;; PATCH: "Cyroit EH" v5.0.0 から "⌐" が抜けている問題を回避する
-    ;;
-    (my-set-fontset-font-safe fontset
-                              (cons #x2310 #x2310) ; "⌐" REVERSED NOT SIGN
-                              (font-spec :family (my-fallback-font-family "Menlo"
-                                                                          "Consolas")))
-    ;;
-    ;; Emoji
-    ;;
-    (my-set-fontset-font-safe fontset
-                              'emoji
-                              (font-spec :family (my-fallback-font-family "Apple Color Emoji"
-                                                                          "Segoe UI Emoji"
-                                                                          "Segoe UI Symbol")))
-    ;;
-    ;; HACK: フォントサイズ変更「専用」の設定を行う
-    ;;
-    (my-set-fontset-font-safe fontset
-                              'ascii ; ASCII 文字のみ
-                              (font-spec :size font-size
-                                         :family base-font-family))
-    ;;
-    ;; 適用
-    ;;
-    (modify-all-frames-parameters `((font . ,fontset))) ; frame 全体
-    ) ; End of "programming"
-  ) ; END of *font
+                                'emacs
+                                (font-spec :family font-family-monospace))
+      ;;
+      ;; Emoji
+      ;;
+      (my-set-fontset-font-safe fontset
+                                'emoji
+                                (font-spec :family font-family-emoji))
+      ;;
+      ;; 非カスタムフォント
+      ;;
+      (unless font-family-monospace-custom-p
+        ;; 日本語
+        (my-set-fontset-font-safe fontset
+                                  'cp932-2-byte ; `ascii' と `katakana-sjis' は含めない
+                                  (font-spec :family (my-fallback-font-family "Hiragino Sans"
+                                                                              "メイリオ"
+                                                                              "ＭＳ ゴシック")))
+        (dolist (charset '(japanese-jisx0213.2004-1
+                           japanese-jisx0213-2))
+          (my-set-fontset-font-safe fontset
+                                    charset
+                                    (font-spec :family (my-fallback-font-family "Hiragino Sans"
+                                                                                "メイリオ"
+                                                                                "ＭＳ ゴシック"))))
+        (dolist (code (mapcar #'string-to-char '("〜" ; WAVE DASH (U+301C)
+                                                 "～" ; FULLWIDTH TILDE (U+FF5E)
+                                                 )))
+          ;; HACK: フォントによっては「同字形」の別文字を「別字形」にする
+          (my-set-fontset-font-safe fontset
+                                    (cons code code)
+                                    (font-spec :family (my-fallback-font-family "ＭＳ ゴシック")))))
+      ;;
+      ;; HACK: フォントサイズ変更「専用」の設定を行う
+      ;;
+      (my-set-fontset-font-safe fontset
+                                'ascii ; ASCII 文字のみ
+                                (font-spec :size font-size
+                                           :family font-family-monospace))
+      ;;
+      ;; 適用
+      ;;
+      (modify-all-frames-parameters `((font . ,fontset))) ; frame 全体
+      ) ; End of "programming"
+    )) ; END of *font
 ;; ============================================================================
 ;; Local Variables:
 ;; no-byte-compile: t
